@@ -1,6 +1,6 @@
-# hrdashboard
+# HR Dashboard
 
-React-based HR admin portal for the EmployeeHub system. Used by HR and admin staff (`HR_ADMIN`, `SUPER_ADMIN`, `PAYROLL_ADMIN`) for approvals and oversight. Built with Create React App and served via Nginx in Docker. Runs on port `3001`.
+React-based HR and payroll administration portal for EmployeeHub. It provides approvals, oversight, salary workflows, and tax-table administration. Backend role checks remain authoritative for each operation. Built with Create React App and served via Nginx in Docker on port `3001`.
 
 ## Features
 
@@ -9,6 +9,7 @@ React-based HR admin portal for the EmployeeHub system. Used by HR and admin sta
 - **Leave Approvals** — approve/reject team & org leave requests (with reject-reason modal)
 - **Timesheet Approvals** — approve/reject submitted timesheets
 - **Salary** — salary records and increase-request approvals
+- **Tax Tables** — paged, tax-year-filtered PAYE bracket administration
 - **Documents** — verify/reject uploaded employee documents
 - **Audit Logs** — paginated, filterable audit trail of write operations
 
@@ -33,6 +34,7 @@ hrdashboard/
 │   │   ├── LeaveApprovalsPage.jsx
 │   │   ├── TimesheetApprovalsPage.jsx
 │   │   ├── SalaryPage.jsx
+│   │   ├── TaxBracketsPage.jsx
 │   │   ├── DocumentsPage.jsx
 │   │   └── AuditLogsPage.jsx
 │   ├── App.js               # Auth gate + routes (react-router-dom v6)
@@ -66,7 +68,7 @@ See the root `docker-compose.yml`. The dashboard is built and served via Nginx o
 
 1. Open the dashboard at `http://localhost:3001`
 2. Sign in on the login page with an HR/admin account (e.g. `admin@employeehub.com` / `Admin@1234`). The app obtains and stores a JWT via `POST /auth/login` and refreshes it silently — you do not paste tokens manually.
-3. Use the sidebar to navigate approvals, employees, salary, documents, and audit logs.
+3. Use the sidebar to navigate approvals, employees, salary and tax tables, documents, and audit logs.
 
 ## Available Scripts
 

@@ -1,5 +1,7 @@
 # Tasks
 
+> Status: **IMPLEMENTED on master.** This checklist records the work shipped for this feature.
+
 - [x] Add the preference entity, repository, DTOs, and Flyway migration.
 - [x] Add authenticated get/update preference endpoints.
 - [x] Keep in-app notification creation independent of email preference.

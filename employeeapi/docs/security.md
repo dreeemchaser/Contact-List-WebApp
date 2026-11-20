@@ -2,7 +2,7 @@
 
 ## Current Security Status
 
-JWT-based authentication and role-based access control are implemented. All `/auth/**` endpoints are public (login, refresh, logout, forgot-password, reset-password), along with Swagger and `/actuator/health`. Every other endpoint requires a valid Bearer access token.
+JWT-based authentication and role-based access control are implemented. The `/auth/**` URL matcher permits requests so login, refresh, logout, and password recovery work without an existing token; profile and password-change operations still require an authenticated principal. Swagger, `/actuator/health`, and employee photo retrieval are also permitted. Other endpoints require a valid Bearer access token, with additional role and record-scope checks.
 
 ## Roles
 
@@ -72,7 +72,7 @@ Transactional email (e.g. the reset link) is sent via `EmailService` (`JavaMailS
 
 ## Security Implementation
 
-See [security-implementation.md](security-implementation.md) for the full step-by-step implementation guide.
+See [security-implementation.md](security-implementation.md) for a concise reference to the shipped implementation.
 
 Key components:
 - `JwtUtil` — token generation, parsing, and validation
@@ -105,8 +105,8 @@ Key components:
 
 Configured in `Config.java` to allow the frontend origin:
 ```
-allowedOrigins  → "http://localhost:3000"
-allowedMethods  → "GET", "POST", "PUT", "DELETE", "OPTIONS"
+allowedOrigins  → "http://localhost:3000", "http://localhost:3001" (defaults)
+allowedMethods  → "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"
 allowedHeaders  → "Authorization", "Content-Type"
 allowCredentials → true
 ```

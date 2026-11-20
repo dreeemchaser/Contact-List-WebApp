@@ -1,5 +1,7 @@
 # Tasks
 
+> Status: **IMPLEMENTED on master.** This checklist records the work shipped for this feature.
+
 - [x] Add `DocumentAccessLevel`, entity field, response field, and Flyway migration.
 - [x] Apply owner/admin/payroll authorization to document downloads.
 - [x] Add HR-only access-level update endpoint and dashboard control.

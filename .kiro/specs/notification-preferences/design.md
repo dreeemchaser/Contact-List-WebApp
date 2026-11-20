@@ -1,4 +1,5 @@
 # Design
+> Historical spec: implementation has since shipped to `master`. Statements describing the codebase are the pre-implementation baseline; consult current source and project documentation for present behavior.
 
 `NotificationPreference` stores one row per employee and `NotificationType`, with a unique
 constraint on `(employee_id, notification_type)`. Missing rows are represented as disabled

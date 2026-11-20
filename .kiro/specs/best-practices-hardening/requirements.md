@@ -1,7 +1,8 @@
 # Best-Practices Hardening — Requirements
+> Historical spec: implementation has since shipped to `master`. Statements describing the codebase are the pre-implementation baseline; consult current source and project documentation for present behavior.
 
 **Source:** Tech-debt from `tech.md` steering (Known Issues #1, #2) + `coding-best-practices.md` mandates. Not a numbered item in `next-gen-features.md`, but adjacent to gap B (correctness/hygiene).
-**Status:** Planning (code work deferred — planned for next session).
+**Status:** Implemented on `master`.
 **Scope of THIS spec:** two slices — (A) DTO-response refactor, then (B) Flyway baseline + `validate`. Test infrastructure (WebMvcTest / Testcontainers / ArchUnit) is explicitly a **follow-up spec**, not here.
 
 ## Important correction (verified in code)

@@ -1,4 +1,5 @@
 # Design
+> Historical spec: implementation has since shipped to `master`. Statements describing the codebase are the pre-implementation baseline; consult current source and project documentation for present behavior.
 
 `LeaveController` resolves the authenticated employee and passes the caller id to
 `LeaveService.getCalendar`. The service derives the visibility predicate from the caller's role;

@@ -1,4 +1,5 @@
 # Design
+> Historical spec: implementation has since shipped to `master`. Statements describing the codebase are the pre-implementation baseline; consult current source and project documentation for present behavior.
 
 `TaxBracketService` owns validation, persistence, and audit logging. `TaxBracketController`
 resolves the authenticated actor and returns DTOs only. List responses are paged and can be

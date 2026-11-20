@@ -1,4 +1,5 @@
 # Refresh Tokens (B.5b) — Design
+> Historical spec: implementation has since shipped to `master`. Statements describing the codebase are the pre-implementation baseline; consult current source and project documentation for present behavior.
 
 Grounded in the current auth code:
 - `AuthController` (`/auth`) — login returns `ApiResponse.ok(Map.of("token", token))`; already wires `JwtUtil`, `LoginAttemptService`, `PasswordResetService`.

@@ -1,4 +1,5 @@
 # Best-Practices Hardening — Design
+> Historical spec: implementation has since shipped to `master`. Statements describing the codebase are the pre-implementation baseline; consult current source and project documentation for present behavior.
 
 Grounded in a code audit this session (context-gatherer + direct reads). Key facts:
 - Spring Boot **3.5.13**, Java **21**, Postgres **15**. `pom.xml` has JPA + postgresql driver; **no Flyway, no Testcontainers, no ArchUnit, no spring-security-test, no H2**.

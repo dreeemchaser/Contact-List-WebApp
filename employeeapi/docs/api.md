@@ -2,12 +2,19 @@
 
 Base URL: `http://localhost:8080`
 
-> All endpoints require `Authorization: Bearer <token>` unless marked `[PUBLIC]`.  
-> See [../../docs/api-contract.md](../../docs/api-contract.md) for the full API contract.
+> Protected endpoints require `Authorization: Bearer <accessToken>`. Login,
+> token refresh/revocation, password reset, Swagger, actuator health, and
+> employee-photo retrieval are public. `/auth/me` and `/auth/change-password`
+> operate on the authenticated principal. See
+> [../../docs/api-contract.md](../../docs/api-contract.md) for the current route and access inventory.
 
 ## Authentication
 
 > There is no self-service registration endpoint. New accounts are created by HR/admin via `POST /employees`, or seeded on first boot.
+
+### GET/PATCH /auth/me and POST /auth/change-password
+These endpoints read or update the authenticated employee's own profile and
+password. Supply a valid access token in the `Authorization` header.
 
 ### POST /auth/login `[PUBLIC]`
 Login and receive an access token plus a refresh token.
@@ -135,7 +142,9 @@ Get all employees (paginated).
 **Response (200 OK):**
 ```json
 {
-  "content": [
+  "success": true,
+  "data": {
+    "content": [
     {
       "id": "uuid-string",
       "employeeNumber": "EMP-001",
@@ -151,8 +160,7 @@ Get all employees (paginated).
       "managerId": "uuid-string-or-null",
       "manager": "Alex Smith"
     }
-  ],
-  "page": {
+    ],
     "size": 10,
     "number": 0,
     "totalElements": 25,
@@ -186,7 +194,7 @@ Offboard an employee. Requires `HR_ADMIN` or `SUPER_ADMIN` role. Distinct from `
 ```json
 {
   "reason": "Resignation",
-  "lastWorkingDay": "2024-06-30"
+  "lastWorkingDay": "2026-12-31"
 }
 ```
 `reason` is required. `lastWorkingDay` is optional and defaults to today; it cannot be in the past.
@@ -211,11 +219,8 @@ Upload an employee profile photo.
 
 ```json
 {
-  "timestamp": "2024-01-01T12:00:00.000+00:00",
-  "status": 404,
-  "error": "Not Found",
-  "message": "Employee not found",
-  "path": "/employees/uuid"
+  "success": false,
+  "message": "Employee not found"
 }
 ```
 

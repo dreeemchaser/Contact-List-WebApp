@@ -1,4 +1,5 @@
 # Design
+> Historical spec: implementation has since shipped to `master`. Statements describing the codebase are the pre-implementation baseline; consult current source and project documentation for present behavior.
 
 `DocumentService` is the single authorization boundary. Controllers resolve the authenticated
 employee and pass that employee id into service read methods. The service returns

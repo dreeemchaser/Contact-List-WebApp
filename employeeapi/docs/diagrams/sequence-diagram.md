@@ -1,28 +1,32 @@
-# Sequence Diagrams
+# Request flow diagrams
 
-## Login Flow
+These diagrams show representative flows implemented on `master`. API responses use the `ApiResponse` envelope; exact fields are documented in [api-contract.md](../../../docs/api-contract.md) and the live OpenAPI endpoint.
+
+## Login and refresh-token rotation
 
 ```mermaid
 sequenceDiagram
     participant Client
     participant AuthController
     participant AuthenticationManager
-    participant JwtUtil
-    participant Database
+    participant EmployeeStore
+    participant TokenServices
 
-    Client->>AuthController: POST /auth/login (username, password)
-    AuthController->>AuthenticationManager: authenticate(username, password)
-    AuthenticationManager->>Database: SELECT * FROM employees WHERE email = ?
-    Database-->>AuthenticationManager: Employee
-    AuthenticationManager-->>AuthController: Authentication
-    AuthController->>JwtUtil: generateToken(email, role)
-    JwtUtil-->>AuthController: access token (JWT)
-    AuthController->>RefreshTokenService: issue(employee)
-    RefreshTokenService-->>AuthController: refresh token (opaque)
-    AuthController-->>Client: 200 OK { accessToken, refreshToken }
+    Client->>AuthController: POST /auth/login (email, password)
+    AuthController->>AuthenticationManager: authenticate credentials
+    AuthenticationManager->>EmployeeStore: load employee by email
+    EmployeeStore-->>AuthenticationManager: Employee principal
+    AuthenticationManager-->>AuthController: authenticated principal
+    AuthController->>TokenServices: issue access JWT and refresh token
+    TokenServices-->>AuthController: access token + opaque refresh token
+    AuthController-->>Client: success response with token pair
+    Client->>AuthController: POST /auth/refresh (refresh token)
+    AuthController->>TokenServices: rotate refresh token and issue access token
+    TokenServices-->>AuthController: replacement token pair
+    AuthController-->>Client: success response with replacement pair
 ```
 
-## Create Employee Flow
+## Protected employee read
 
 ```mermaid
 sequenceDiagram
@@ -31,71 +35,34 @@ sequenceDiagram
     participant EmployeeController
     participant EmployeeService
     participant EmployeeRepository
-    participant Database
 
-    Client->>JwtAuthFilter: POST /employees (Bearer token)
-    JwtAuthFilter->>JwtAuthFilter: validate token, set SecurityContext
-    JwtAuthFilter->>EmployeeController: forward request
-    EmployeeController->>EmployeeService: createEmployee(EmployeeRequest)
-    EmployeeService->>EmployeeRepository: save(Employee)
-    EmployeeRepository->>Database: INSERT INTO employees
-    Database-->>EmployeeRepository: Employee saved
-    EmployeeRepository-->>EmployeeService: Employee
-    EmployeeService-->>EmployeeController: Employee
-    EmployeeController-->>Client: 201 Created (Employee)
+    Client->>JwtAuthFilter: GET /employees (Bearer access token)
+    JwtAuthFilter->>JwtAuthFilter: validate JWT and set principal
+    JwtAuthFilter->>EmployeeController: continue request
+    EmployeeController->>EmployeeService: request employee page
+    EmployeeService->>EmployeeRepository: query page
+    EmployeeRepository-->>EmployeeService: page of employees
+    EmployeeService-->>EmployeeController: mapped response data
+    EmployeeController-->>Client: ApiResponse containing page
 ```
 
-## Get Employees Flow
+## Document download authorization
 
 ```mermaid
 sequenceDiagram
     participant Client
     participant JwtAuthFilter
-    participant EmployeeController
-    participant EmployeeService
-    participant EmployeeRepository
-    participant Database
+    participant DocumentController
+    participant DocumentService
+    participant FileStorage
 
-    Client->>JwtAuthFilter: GET /employees?page=0&size=10 (Bearer token)
-    JwtAuthFilter->>JwtAuthFilter: validate token
-    JwtAuthFilter->>EmployeeController: forward request
-    EmployeeController->>EmployeeService: getAllEmployees(0, 10)
-    EmployeeService->>EmployeeRepository: findAll(PageRequest)
-    EmployeeRepository->>Database: SELECT * FROM employees LIMIT 10
-    Database-->>EmployeeRepository: Employee list
-    EmployeeRepository-->>EmployeeService: Page~Employee~
-    EmployeeService-->>EmployeeController: Page~Employee~
-    EmployeeController-->>Client: 200 OK (Employee page)
+    Client->>JwtAuthFilter: GET /documents/{id}/download
+    JwtAuthFilter->>JwtAuthFilter: validate token and set principal
+    JwtAuthFilter->>DocumentController: continue request
+    DocumentController->>DocumentService: request download as principal
+    DocumentService->>DocumentService: check owner, role, and access level
+    DocumentService->>FileStorage: read authorized file
+    FileStorage-->>DocumentService: file content
+    DocumentService-->>DocumentController: file resource
+    DocumentController-->>Client: file response
 ```
-
-## Upload Photo Flow
-
-```mermaid
-sequenceDiagram
-    participant Client
-    participant JwtAuthFilter
-    participant EmployeeController
-    participant EmployeeService
-    participant EmployeeRepository
-    participant FileSystem
-    participant Database
-
-    Client->>JwtAuthFilter: PUT /employees/{id}/photo (Bearer token, file)
-    JwtAuthFilter->>JwtAuthFilter: validate token
-    JwtAuthFilter->>EmployeeController: forward request
-    EmployeeController->>EmployeeService: uploadPhoto(id, file)
-    EmployeeService->>EmployeeRepository: findById(id)
-    EmployeeRepository->>Database: SELECT * FROM employees WHERE id = ?
-    Database-->>EmployeeRepository: Employee
-    EmployeeRepository-->>EmployeeService: Employee
-    EmployeeService->>FileSystem: Save file to upload directory (app.upload.directory)
-    FileSystem-->>EmployeeService: File saved
-    EmployeeService->>EmployeeRepository: save(Employee with profilePhoto)
-    EmployeeRepository->>Database: UPDATE employees SET profile_photo = ? WHERE id = ?
-    Database-->>EmployeeRepository: Employee updated
-    EmployeeRepository-->>EmployeeService: Employee
-    EmployeeService-->>EmployeeController: photoURL
-    EmployeeController-->>Client: 200 OK (photoURL)
-```
-
-These sequence diagrams illustrate the main interaction flows in the Employee API. The JWT filter runs on every request to authenticate the caller before the request reaches the controller.

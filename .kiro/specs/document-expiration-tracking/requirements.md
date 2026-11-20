@@ -1,7 +1,8 @@
 # Document Expiration Tracking — Requirements
+> Historical spec: implementation has since shipped to `master`. Statements describing the codebase are the pre-implementation baseline; consult current source and project documentation for present behavior.
 
 **Source:** `docs/next-gen-features.md` Feature 7 ("Document Lifecycle Management"), sub-item 1 only ("Document Expiration Tracking"). Priority HIGH in that doc.
-**Status:** Planning.
+**Status:** Implemented on `master`.
 **Scope note:** Feature 7 as written in the roadmap also proposes digital signatures (DocuSign), OCR classification, and document template generation. None of that is in scope here — those are separate integrations/ML work, not a natural extension of this slice, and are listed explicitly under "Out of scope" below. This spec is the expiration/reminder sub-item only, sized the same way as the Attendance and Offboarding slices that already shipped.
 
 ## Facts verified in code this session

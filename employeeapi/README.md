@@ -29,6 +29,8 @@ employeeapi/
 │   ├── controller/
 │   │   ├── AuthController.java          # /auth endpoints
 │   │   ├── EmployeeController.java      # /employees endpoints
+│   │   ├── AttendanceController.java
+│   │   ├── DashboardController.java
 │   │   ├── DepartmentController.java
 │   │   ├── TeamController.java
 │   │   ├── LeaveController.java
@@ -38,6 +40,7 @@ employeeapi/
 │   │   ├── PerformanceController.java
 │   │   ├── DocumentController.java
 │   │   ├── NotificationController.java
+│   │   ├── TaxBracketController.java
 │   │   ├── AuditLogController.java
 │   │   └── HealthController.java
 │   ├── domain/                          # JPA entities and enums
@@ -93,10 +96,12 @@ See [docs/api.md](docs/api.md) and the project-level [docs/api-contract.md](../d
 | Notifications | `/notifications` |
 | Audit Log | `/audit-logs` |
 | Dashboard | `/dashboard` |
+| Attendance | `/attendance` |
+| Tax brackets | `/tax-brackets` |
 
 ## Authentication
 
-All `/auth/**` endpoints are public (login, refresh, logout, forgot-password, reset-password); every other endpoint requires `Authorization: Bearer <accessToken>`. There is no `/auth/register` — accounts are created via `POST /employees` (HR/admin) or seeded on first boot.
+The `/auth/**` URL matcher permits requests for login, refresh, logout, and password recovery; `/auth/me` and password-change operations still require an authenticated principal. Swagger, `/actuator/health`, and employee photo retrieval are also permitted. Other endpoints require `Authorization: Bearer <accessToken>` and may apply role and record-scope checks. There is no `/auth/register` — accounts are created via `POST /employees` (HR/admin) or seeded on first boot.
 
 ```bash
 # Login — returns { accessToken, refreshToken }
@@ -126,7 +131,7 @@ curl -X POST http://localhost:8080/auth/refresh \
 | `JWT_SECRET` | JWT signing secret | (see application.yml) |
 | `JWT_ACCESS_EXPIRATION` | Access-token expiry (ms) | `900000` (15 min) |
 | `JWT_REFRESH_EXPIRATION` | Refresh-token expiry (ms) | `604800000` (7 days) |
-| `SPRING_JPA_HIBERNATE_DDL_AUTO` | Hibernate DDL mode | `update` |
+| `SPRING_JPA_HIBERNATE_DDL_AUTO` | Hibernate schema check mode (Flyway owns schema) | `validate` |
 
 > `JWT_EXPIRATION` is still honoured as a legacy fallback for the access-token expiry, but prefer `JWT_ACCESS_EXPIRATION`.
 
@@ -154,3 +159,7 @@ java -jar target/employeeapi-1.0.0.jar
 - [Development](docs/development.md)
 - [Security](docs/security.md)
 - [Performance](docs/performance.md)
+
+The API route and access overview is in the [project API contract](../docs/api-contract.md).
+For the generated OpenAPI schema, run the API and open
+[`/swagger-ui/index.html`](http://localhost:8080/swagger-ui/index.html).

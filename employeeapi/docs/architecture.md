@@ -9,12 +9,14 @@ The Employee API is a RESTful web service built with Spring Boot 3.5.13, Java 21
 ### Presentation Layer
 Controllers handle HTTP requests and responses, grouped by domain module:
 - `AuthController` — login, token refresh/logout, profile (`/auth/me`), and password change/reset
-- `EmployeeController` — employee CRUD and photo upload
+- `EmployeeController` — employee CRUD, offboarding, and photo upload
+- `AttendanceController` — employee clock-in/out and scoped attendance reads
+- `DashboardController` — HR operational counts and department breakdown
 - `DepartmentController`, `TeamController` — organisation structure
 - `LeaveController`, `TimesheetController` — workforce management
 - `SalaryController`, `BenefitController` — compensation
 - `PerformanceController`, `DocumentController` — employee development
-- `NotificationController`, `AuditLogController` — system
+- `NotificationController`, `AuditLogController`, `TaxBracketController`, `HealthController` — notifications/preferences, audit, tax tables, and health checks
 
 ### Service Layer
 Business logic per module: `EmployeeService`, `LeaveService`, `SalaryService`, `TimesheetService`, `BenefitService`, `PerformanceService`, `DocumentService`, `NotificationService`, `AuditService`, etc.
@@ -49,6 +51,7 @@ JPA entities representing the full HR data model. See [../../docs/data-model-uml
 |--------|----------|
 | Organisation | Department, Team |
 | Employee | Employee |
+| Attendance | AttendanceRecord |
 | Auth | RefreshToken, PasswordResetToken |
 | Leave | LeaveType, LeaveBalance, LeaveRequest |
 | Salary | SalaryRecord, PaySlip, TaxBracket, SalaryIncreaseRequest |
@@ -56,7 +59,7 @@ JPA entities representing the full HR data model. See [../../docs/data-model-uml
 | Timesheets | Timesheet, TimesheetEntry |
 | Performance | PerformanceCycle, PerformanceReview, PerformanceGoal |
 | Documents | Document |
-| System | AuditLog, Notification |
+| System | AuditLog, Notification, NotificationPreference |
 
 ## Configuration
 
@@ -66,6 +69,7 @@ Application configuration is managed through `application.yml`:
 - File upload limits
 - Server port (8080)
 - JWT secret + access-token expiration (`jwt.access-expiration`, 15 min) and refresh-token expiration (`jwt.refresh-expiration`, 7 days)
+- Email delivery and notification preferences (`app.mail.enabled` plus SMTP settings)
 
 ## Database Schema & Migrations
 
@@ -75,7 +79,7 @@ Any change to an entity must ship with a new `V{n}` migration in the same commit
 
 ## File Storage
 
-Photos/documents are stored locally at `app.upload.directory` (env `UPLOAD_DIRECTORY`, default `~/employeehub/uploads/`; Docker `/app/photos/`), resolved by `PhotoService`. For production deployments, consider migrating to cloud storage such as AWS S3.
+Photos and documents are stored locally at `app.upload.directory` (env `UPLOAD_DIRECTORY`, default `~/employeehub/uploads/`; Docker `/app/photos/`), resolved by `PhotoService`. Documents are authorized by owner/role and access level before download. For production deployments, consider migrating to cloud storage such as AWS S3.
 
 ## Error Handling
 

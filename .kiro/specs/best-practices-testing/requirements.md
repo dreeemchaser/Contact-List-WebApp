@@ -1,7 +1,8 @@
 # Best-Practices Testing — Requirements
+> Historical spec: implementation has since shipped to `master`. Statements describing the codebase are the pre-implementation baseline; consult current source and project documentation for present behavior.
 
 **Source:** The `best-practices-hardening` spec explicitly deferred test infrastructure to this follow-up (see its "Out of scope" + "Suggested delivery"). Also `tech.md` Known Issue #6 ("No controller or integration tests") and the Testing section of `coding-best-practices.md`.
-**Status:** Planning.
+**Status:** Implemented on `master`.
 **Relationship to hardening spec:** hardening (Slices A + B) has **shipped** to master — DTO-only responses and Flyway + `ddl-auto=validate` are done. This spec builds the test coverage that locks that work (and the API's behavior) in place.
 
 ## Facts verified in code this session

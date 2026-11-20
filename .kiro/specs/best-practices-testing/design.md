@@ -1,4 +1,5 @@
 # Best-Practices Testing — Design
+> Historical spec: implementation has since shipped to `master`. Statements describing the codebase are the pre-implementation baseline; consult current source and project documentation for present behavior.
 
 How the three test tiers are built, the dependencies each needs, and the conventions that keep them fast and deterministic. Grounded in the current code (120 Mockito unit tests, Spring Boot 3.5.13, Flyway already present, no web/repo/arch tests).
 

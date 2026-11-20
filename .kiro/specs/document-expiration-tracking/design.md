@@ -1,4 +1,5 @@
 # Document Expiration Tracking — Design
+> Historical spec: implementation has since shipped to `master`. Statements describing the codebase are the pre-implementation baseline; consult current source and project documentation for present behavior.
 
 ## Overview
 

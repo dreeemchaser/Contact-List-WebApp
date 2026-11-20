@@ -1,84 +1,45 @@
-# Class Diagram
+# Application structure diagram
+
+This is a domain-level view of the current API. It focuses on the main request path and representative modules; see [architecture.md](../architecture.md) and [data-model-uml.md](../../../docs/data-model-uml.md) for broader inventories.
 
 ```mermaid
 classDiagram
-    class Application {
-        +main(String[] args)
-    }
-
-    class Employee {
-        -UUID id
-        -String employeeNumber
-        -String firstName
-        -String lastName
-        -String email
-        -String jobTitle
-        -EmploymentType employmentType
-        -EmploymentStatus employmentStatus
-        -Role role
-        -String profilePhoto
-        -UUID departmentId
-        -UUID teamId
-        -UUID managerId
-        +getId()
-        +getEmail()
-        +getRole()
-        +getEmploymentStatus()
-    }
-
-    class EmployeeRepository {
-        +findAll(Pageable) Page~Employee~
-        +findById(UUID) Optional~Employee~
-        +findByEmail(String) Optional~Employee~
-        +save(Employee) Employee
-        +deleteById(UUID)
-    }
-
-    class EmployeeService {
-        -EmployeeRepository employeeRepository
-        +getAllEmployees(int, int) Page~Employee~
-        +getEmployee(UUID) Employee
-        +createEmployee(EmployeeRequest) Employee
-        +updateEmployee(UUID, EmployeeRequest) Employee
-        +uploadPhoto(UUID, MultipartFile) String
-    }
-
     class EmployeeController {
-        -EmployeeService employeeService
-        +createEmployee(EmployeeRequest) ResponseEntity~Employee~
-        +getEmployees(int, int) ResponseEntity~Page~Employee~~
-        +getEmployee(UUID) ResponseEntity~Employee~
-        +uploadPhoto(UUID, MultipartFile) ResponseEntity~String~
+        +getEmployees(...) ApiResponse~Page~EmployeeResponse~~
+        +createEmployee(EmployeeRequest) ApiResponse~EmployeeResponse~
+        +uploadPhoto(id, file) ApiResponse~String~
+        +offboard(id, request) ApiResponse~EmployeeResponse~
     }
-
-    class AuthController {
-        -AuthenticationManager authManager
-        -JwtUtil jwtUtil
-        -RefreshTokenService refreshTokenService
-        +login(Map) ResponseEntity~ApiResponse~
-        +refresh(RefreshRequest) ResponseEntity~ApiResponse~
-        +logout(RefreshRequest) ResponseEntity~ApiResponse~
-        +me(UserDetails) ResponseEntity~ApiResponse~
+    class EmployeeService {
+        +getAllEmployees(...) Page~EmployeeResponse~
+        +createEmployee(EmployeeRequest) EmployeeResponse
+        +uploadPhoto(id, file) String
+        +offboard(id, request) EmployeeResponse
     }
+    class EmployeeRepository
+    class Employee
+    class EmployeeRequest
+    class EmployeeResponse
+    class ApiResponse
+    class SecurityConfig
+    class JwtAuthFilter
+    class AuthController
+    class RefreshTokenService
+    class AttendanceController
+    class DocumentController
+    class TaxBracketController
+    class NotificationController
 
-    class JwtUtil {
-        +generateToken(String email, String role) String
-        +extractUsername(String) String
-        +isTokenValid(String, UserDetails) boolean
-    }
-
-    class SecurityConfig {
-        +securityFilterChain(HttpSecurity) SecurityFilterChain
-        +passwordEncoder() BCryptPasswordEncoder
-        +authenticationManager() AuthenticationManager
-    }
-
-    Application --> EmployeeService
+    EmployeeController --> EmployeeService
     EmployeeService --> EmployeeRepository
     EmployeeRepository --> Employee
-    EmployeeController --> EmployeeService
-    AuthController --> JwtUtil
-    SecurityConfig --> JwtUtil
+    EmployeeController ..> EmployeeRequest
+    EmployeeController ..> EmployeeResponse
+    EmployeeController ..> ApiResponse
+    SecurityConfig --> JwtAuthFilter
+    AuthController --> RefreshTokenService
+    AttendanceController --> EmployeeService
+    DocumentController --> EmployeeService
 ```
 
-This diagram shows the core classes and their relationships in the Employee API. The application uses Spring Boot's dependency injection to wire components together. The `Employee` entity is annotated with JPA annotations for database persistence. `JwtUtil` and `SecurityConfig` handle authentication and authorization.
+Controllers return API envelopes and response DTOs for employee-facing data. A small set of reference-data endpoints intentionally returns entities directly; see `coding-best-practices.md` for the current exceptions.

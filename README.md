@@ -31,13 +31,16 @@
 ## ✨ Features
 
 - 👥 **Employee Management** — full CRUD with profile photo upload & auto-generated employee numbers
-- 🌴 **Leave Management** — typed balances (Annual, Sick, Maternity…) with manager/HR approval workflows
+- 🌴 **Leave Management** — typed balances, manager/HR approval workflows, and a role-scoped calendar with leave-type filters
 - ⏱️ **Timesheets** — draft, submit, and approve time entries
+- 🕘 **Attendance** — employee clock-in/out with manager and HR attendance views
 - 💰 **Salary & Payroll** — payslips with South African **PAYE** & **UIF** tax calculation (SARS 2025/26 brackets)
+- 🧾 **Tax Tables** — HR, payroll, and system admins can maintain tax brackets by tax year
 - 🎁 **Benefits** — catalogue, applications, and HR approval (Medical Aid, Pension, Life Cover)
 - 📈 **Performance** — cycles, goals, and reviews with employee acknowledgement
-- 📄 **Documents** — employee uploads with HR verification
-- 🔔 **Notifications** — event-driven system alerts
+- 📄 **Documents** — employee uploads, HR verification, expiry reminders, and access levels
+- 🔔 **Notifications** — in-app alerts, employee email preferences, and config-gated email delivery
+- 📊 **Dashboards** — employee widget personalization and HR department breakdowns
 - 📜 **Audit Trail** — every write logged with actor, action, and before/after values
 - 🔐 **Security** — JWT auth with role-based access, account lockout, password reset & **rotating refresh tokens**
 - 🐳 **Dockerized** — full stack with PostgreSQL, Spring Boot, and Nginx
@@ -49,8 +52,8 @@
 | Role | 👤 Who | 🛡️ Access |
 |------|--------|-----------|
 | `SUPER_ADMIN` | System administrator | Full access |
-| `HR_ADMIN` | HR staff | Manage employees, approvals, verification, audit logs |
-| `PAYROLL_ADMIN` | Payroll staff | Salary records, payslips, increase approvals |
+| `HR_ADMIN` | HR staff | Manage employees, approvals, verification, dashboards, tax tables, audit logs |
+| `PAYROLL_ADMIN` | Payroll staff | Salary records, payslips, increase approvals, tax tables |
 | `MANAGER` | Team leads | Approve their team's leave & timesheets |
 | `EMPLOYEE` | All staff | Self-service (leave, timesheets, docs, performance, salary, benefits) |
 
@@ -168,8 +171,8 @@ EmployeeHub/
 | [`employeehub/README.md`](employeehub/README.md) | Frontend scripts & development |
 | [`docs/contianerization-guide.md`](docs/contianerization-guide.md) | Full Docker setup walkthrough |
 | [`docs/swagger-guide.md`](docs/swagger-guide.md) | Swagger / OpenAPI usage |
-| [`docs/api-contract.md`](docs/api-contract.md) | API contract reference |
-| [`docs/backend-plan.md`](docs/backend-plan.md) | Step-by-step backend build guide |
+| [`docs/api-contract.md`](docs/api-contract.md) | Current API route and access overview |
+| [`docs/backend-plan.md`](docs/backend-plan.md) | Historical backend build sequence |
 | [`docs/data-model-uml.md`](docs/data-model-uml.md) | Data model UML diagram |
 | [`employeeapi/docs/`](employeeapi/docs/) | API reference, architecture & security |
 

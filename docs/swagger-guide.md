@@ -15,9 +15,9 @@ Interactive API documentation is available via SpringDoc OpenAPI.
 
 ## Authentication
 
-All `/auth/**` endpoints are public (login, refresh, logout, forgot-password, reset-password), along with Swagger and `/actuator/health`. Every other endpoint requires a JWT access token.
+The `/auth/**` URL matcher permits requests for login, refresh, logout, and password recovery; profile and password-change operations still require an authenticated principal. Swagger, `/actuator/health`, and employee photo retrieval are also permitted. Other endpoints require a JWT access token and may have additional role or record-scope checks.
 
-1. Call `POST /auth/login` to obtain an `accessToken` (and a `refreshToken`)
+1. Call `POST /auth/login` to obtain an `accessToken` (and a `refreshToken`). Use the access token for protected calls.
 2. Click the **Authorize** button (top right of Swagger UI)
 3. Enter `Bearer <your-accessToken>` and click Authorize
 

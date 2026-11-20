@@ -22,24 +22,26 @@ A `MANAGER` is also an `EMPLOYEE` — they access self-service features and thei
 
 **employeehub** (port 3000) — Employee Self-Service Portal
 - Used by all employees including HR and managers
-- Features: Dashboard, Leave management, Timesheets, Documents, Performance (goals & reviews), Salary (payslips), Benefits
-- HR/Admin users additionally see the Employees section (CRUD, photo upload, status management)
+- Features: personalized dashboard, leave/calendar, timesheets, attendance clock-in/out, documents, performance, salary, benefits, notifications, and profile
+- HR/Admin users also see employee management; managers have team approvals and attendance views
 
-**hrdashboard** (port 3001) — HR Admin Portal
-- Used by HR_ADMIN and SUPER_ADMIN only
-- Focused on approvals and oversight: Leave approvals, Timesheet approvals, Document verification, Employee directory, Audit logs
-- Does not have salary, benefits, performance, or notifications pages — those workflows are handled in the API or are employee-facing only
+**hrdashboard** (port 3001) — HR and Payroll Admin Portal
+- Provides the employee directory, leave and timesheet approvals, document verification, salary workflows, tax-table administration, audit logs, and HR dashboards
+- Backend authorization is authoritative; the portal route alone does not grant access
 
 ## Core Features
 
 - **Employee management** — Full CRUD with profile photos stored on disk, auto-generated employee numbers (EMP-001, EMP-002…), department and team assignment, manager hierarchy
-- **Leave management** — Submit requests against typed leave balances (Annual, Sick, Family Responsibility, Maternity, Parental, Study); manager/HR approval workflow; balance deduction on approval
+- **Leave management** — Submit requests against typed leave balances; manager/HR approval workflow; role-scoped calendar with leave-type filtering and busy-day indicators
 - **Timesheets** — Create drafts, add time entries, submit for approval, manager/HR approves or rejects
 - **Salary** — HR sets salary records; payslips generated with South African PAYE and UIF tax calculation using seeded 2025/2026 SARS tax brackets; salary increase request workflow
 - **Benefits** — Catalogue of benefit types (Medical Aid, Pension Fund, Life Cover); employees apply; HR approves; enrolled benefits tracked per employee
 - **Performance** — HR creates performance cycles; managers set goals for employees; managers submit reviews; employees acknowledge reviews
-- **Documents** — Employee uploads (ID, contracts, certificates, etc.); HR verifies or rejects
-- **Notifications** — System notifications generated on workflow events (leave approved/rejected, salary increase approved, etc.); employees mark as read
+- **Documents** — Employee uploads with optional expiry dates, renewal reminders, HR verification, access levels, and audited downloads/access changes
+- **Notifications** — In-app workflow notifications plus per-type email preferences; outbound email is configuration-gated
+- **Attendance** — Employee clock-in/out and manager/HR attendance views
+- **Tax tables** — HR/payroll admins maintain tax brackets by tax year; bracket data drives PAYE calculation
+- **Dashboards** — Employee widget personalization and HR department breakdowns
 - **Audit log** — All write operations logged with actor, action, entity type, and before/after values; paginated and filterable by HR
 
 ## Business Context

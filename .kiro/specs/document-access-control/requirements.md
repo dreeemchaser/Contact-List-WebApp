@@ -1,4 +1,7 @@
 # Document Access Control & Audit Trail
+> Historical spec: implementation has since shipped to `master`. Statements describing the codebase are the pre-implementation baseline; consult current source and project documentation for present behavior.
+
+**Status:** Implemented on `master`.
 
 **Source:** `docs/next-gen-features.md`, Feature 8.  
 **Scope:** access levels and object-level authorization for document metadata/downloads, plus audit events. Digital signatures, OCR, sharing links, and archival retention are separate features.

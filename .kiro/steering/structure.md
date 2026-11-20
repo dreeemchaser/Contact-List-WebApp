@@ -39,6 +39,7 @@ src/main/java/employeehub/
 ├── dto/                          # Request DTOs and ApiResponse<T>
 ├── exception/
 │   ├── GlobalExceptionHandler.java
+│   ├── BusinessRuleException.java
 │   └── ResourceNotFoundException.java
 └── constant/
     └── Constant.java             # String constants (X-Requested-With header)
@@ -63,7 +64,7 @@ public class ThingController {
     public ResponseEntity<ApiResponse<List<Thing>>> getAll(
             @AuthenticationPrincipal UserDetails userDetails) {
         var employee = employeeService.getByEmail(userDetails.getUsername());
-        return ResponseEntity.ok(ApiResponse.ok(thingService.getAll(employee)));
+        return ResponseEntity.ok(ApiResponse.ok(ThingResponse.from(thingService.getAll(employee))));
     }
 }
 ```
@@ -86,7 +87,7 @@ public class ThingController {
 
 ### Repository Conventions
 
-- Extend `JpaRepository<Entity, String>` (String = UUID primary key)
+- Extend `JpaRepository<Entity, IdType>`; most entities use `String` UUID ids, while lookup/reference entities and some child records use `Long` identity ids.
 - Use `@Query` with named `@Param` bindings for filtered queries
 - Nullable filter parameters use `(:param IS NULL OR ...)` pattern in JPQL
 
@@ -94,8 +95,8 @@ public class ThingController {
 
 - `@Id` + `@GeneratedValue(strategy = GenerationType.UUID)` → `private String id`
 - `@CreationTimestamp` / `@UpdateTimestamp` on `createdAt` / `updatedAt`
-- Lazy `@ManyToOne` relationships use `@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})` to avoid serialization errors
-- Self-referential relationships (e.g. `Employee.manager`) also exclude `password` and `manager` from JSON: `@JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "password", "manager"})`
+- Response DTOs project relationships explicitly; avoid returning entity graphs from new endpoints.
+- Existing entity `@JsonIgnoreProperties` annotations remain where needed by legacy/reference entity responses.
 - Enums stored as `@Enumerated(EnumType.STRING)`
 - Do NOT add `@JsonIgnore` to association fields — use `@JsonIgnoreProperties` instead
 
@@ -103,8 +104,8 @@ public class ThingController {
 
 - Request DTOs: plain `@Getter @Setter` (or `@Data`) Lombok classes in the `dto` package
 - The one standard response wrapper is `ApiResponse<T>` — use its static factory methods (`ok`, `error`)
-- `MeResponse` and `EmployeeResponse` are the dedicated response DTOs; both project a safe subset of `Employee` (no password, no `idNumber`). `EmployeeResponse` also flattens lazy associations to avoid serialization errors.
-- `Employee.password` IS `@JsonIgnore`'d, so it never serializes. However, many endpoints still return raw entities (exposing `idNumber` and internal fields); prefer a response DTO for any new entity-returning endpoint. The `best-practices-hardening` spec (Slice A) migrates the remaining raw-entity returns to DTOs.
+- `MeResponse` and `EmployeeResponse` project safe subsets of `Employee` (no password or `idNumber`). DTO responses are used for employee-embedding and sensitive entities.
+- `Department`, `Team`, `BenefitType`, and `PerformanceCycle` are the current reference-entity exceptions returned directly by controllers. Do not add further raw entity responses; these exceptions are tracked in `coding-best-practices.md` and `ArchitectureTest`.
 
 ### Test Conventions
 
@@ -124,10 +125,10 @@ class ThingServiceTest {
 }
 ```
 
-- Tests live in `src/test/java/employeehub/service/` (service) or `src/test/java/employeehub/security/` (JWT)
+- Tests live under `src/test/java/employeehub/`: service/security unit tests, `web/` controller tests, `repository/` Testcontainers integration tests, and architecture tests.
 - `@BeforeEach` sets up entity fixtures used across tests
 - Use `assertThatThrownBy(() -> ...).isInstanceOf(...).hasMessageContaining(...)` for exception assertions
-- No `@SpringBootTest` — all tests are pure unit tests with mocks
+- Most tests are focused unit tests; controller tests use `@WebMvcTest`, and repository integration tests use PostgreSQL Testcontainers. `mvnw verify` runs the integration tier when Docker is available.
 
 ---
 
@@ -218,9 +219,10 @@ src/
 ├── index.css             # Shared design language with employeehub but smaller subset
 ├── api/
 │   ├── AuthService.js    # Identical to employeehub AuthService
-│   └── HrService.js      # HR-specific calls: approvals, audit logs, getDashboardStats
+│   └── HrService.js      # HR calls: approvals, salary, tax brackets, audit logs, dashboards
 ├── pages/                # DashboardPage, EmployeesPage, LeaveApprovalsPage,
-│                         # TimesheetApprovalsPage, DocumentsPage, AuditLogsPage
+│                         # TimesheetApprovalsPage, DocumentsPage, SalaryPage,
+│                         # TaxBracketsPage, AuditLogsPage
 └── components/           # Sidebar (data-driven nav array), TopBar, LoginPage, Spinner
 ```
 

@@ -1,4 +1,7 @@
 # Tax Table Administration
+> Historical spec: implementation has since shipped to `master`. Statements describing the codebase are the pre-implementation baseline; consult current source and project documentation for present behavior.
+
+**Status:** Implemented on `master`.
 
 **Source:** `docs/next-gen-features.md`, Feature 12.  
 **Scope:** administration of the existing South African PAYE bracket data. Multiple jurisdictions,

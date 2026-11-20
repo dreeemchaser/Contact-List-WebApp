@@ -8,7 +8,7 @@
 | Framework | Spring Boot 3.5.13 |
 | Build | Maven (mvnw wrapper) |
 | Database | PostgreSQL 15 (via Spring Data JPA / Hibernate) |
-| ORM | Hibernate with DDL-auto `update` (dev/docker) |
+| ORM / schema | Spring Data JPA + Hibernate (`ddl-auto=validate`); Flyway owns schema changes |
 | Auth | Spring Security + JWT (jjwt 0.12.6), stateless sessions |
 | API docs | springdoc-openapi 2.8.9 (Swagger UI at `/swagger-ui/index.html`) |
 | Boilerplate | Lombok (`@Getter`, `@Setter`, `@RequiredArgsConstructor`, `@Slf4j`) |
@@ -85,18 +85,18 @@ Photos and documents stored on disk at `${UPLOAD_DIRECTORY}` (default `~/employe
 
 ---
 
-## Key Constraints and Known Issues
+## Current Constraints and Known Gaps
 
-1. **Controllers still return raw JPA entities in many places** — `Employee.password` IS `@JsonIgnore`'d (no password leak), but most endpoints still return domain entities rather than DTOs. This exposes `Employee.idNumber` (PII) and internal fields, and risks lazy-serialization errors on entities whose embedded `Employee` lacks a `@JsonIgnoreProperties` mask. The `best-practices-hardening` spec (Slice A) addresses this. Prefer a response DTO for any new entity-returning endpoint.
+1. **Four reference endpoints still return raw entities:** `Department`, `Team`, `BenefitType`, and `PerformanceCycle`. The other employee-embedding and sensitive entity responses use DTOs. These four exceptions are recorded in `coding-best-practices.md` and `ArchitectureTest`; do not add more.
 
-2. **DDL-auto is `update`** in all three environments (local `application.yml`, `docker-compose.yml`, `docker-compose.prod.yml`) — fine for development, not for production. A production deployment needs `validate` with a proper migration tool (Flyway). The `best-practices-hardening` spec (Slice B) addresses this.
+2. **Flyway owns the schema.** Migrations are in `src/main/resources/db/migration`; Hibernate uses `ddl-auto=validate` in local, Docker, and production configuration. Add a migration with every entity/schema change.
 
-3. **`application.yml` has `logging.level` DEBUG for Spring Security** — should be `INFO` or `WARN` in production. The docker-compose overrides `LOGGING_LEVEL_ROOT: INFO` but the yml default still applies when running locally.
+3. **Local Spring Security logging is DEBUG** in `application.yml`. Production deployments should set appropriate logger levels explicitly; a root-level INFO setting does not override explicit package logger levels.
 
-4. **react-router-dom version skew** — employeehub uses v7, hrdashboard uses v6. The API surface differs (`useNavigate` behavior, route matching). Keep each app pinned to its own version; do not accidentally upgrade one without testing.
+4. **The frontends use different React Router majors:** employeehub uses v7 and hrdashboard uses v6. Keep each app's routing changes aligned with its installed version.
 
-5. **Nginx `/api/` proxy in employeehub is unused** — the React app hits `REACT_APP_API_URL` (localhost:8080) directly. The proxy block in `nginx.conf` exists but is never triggered.
+5. **The employeehub Nginx `/api/` proxy is unused.** The frontend sends requests to the build-time `REACT_APP_API_URL` directly.
 
-6. **Test coverage is now multi-tier (the `best-practices-testing` spec is complete).** Service unit tests (Mockito), `@WebMvcTest` controller tests (`spring-security-test`, every controller + a `GlobalExceptionHandler` status matrix), an ArchUnit `ArchitectureTest` (layering + `System.out` ban + no-domain-in-controller-return) — all Surefire (`mvnw test`) — plus `@DataJpaTest` repository integration tests on a real PostgreSQL 15 Testcontainer (`*IT`, Failsafe, `mvnw verify`; skip cleanly without Docker). The IT tier also validates the Flyway baseline against the entities. Remaining test gap: frontend tests beyond CRA defaults.
+6. **Backend tests have multiple tiers:** Mockito unit tests, `@WebMvcTest` controller tests, ArchUnit rules, and Testcontainers PostgreSQL repository tests. `mvnw verify` runs the repository tier when Docker is available. Frontend test coverage remains limited compared with the backend.
 
-7. **`docs/api-contract.md` is partly aspirational** — it carries a banner to that effect. `/auth/logout`, `/auth/refresh`, and `/auth/change-password` DO exist; `/auth/register` and `/employees/me` do NOT (self-service is `GET`/`PATCH /auth/me`), and any WebSocket/real-time section is unimplemented. Treat the actual controllers (and `employeeapi/docs/api.md`) as the source of truth.
+7. **API documentation is maintained in multiple forms.** Controllers/security rules define the behavior; `docs/api-contract.md` is the route/access overview, `employeeapi/docs/api.md` gives examples, and SpringDoc is the generated schema source. Refresh the frontend snapshots after backend contract changes.

@@ -27,22 +27,18 @@ skinparam package {
 package "Organisation" {
 
     entity DEPARTMENT {
-        * id : UUID <<PK>>
+        * id : Long <<PK>>
         --
         * name : String
         description : String
-        headOfDepartmentId : UUID <<FK>>
-        * createdAt : DateTime
     }
 
     entity TEAM {
-        * id : UUID <<PK>>
+        * id : Long <<PK>>
         --
         * name : String
         description : String
-        * departmentId : UUID <<FK>>
-        teamLeadId : UUID <<FK>>
-        * createdAt : DateTime
+        * departmentId : Long <<FK>>
     }
 }
 
@@ -70,8 +66,8 @@ package "Employee" {
         * employmentStatus : Enum
         * startDate : Date
         endDate : Date
-        * departmentId : UUID <<FK>>
-        * teamId : UUID <<FK>>
+        * departmentId : Long <<FK>>
+        * teamId : Long <<FK>>
         managerId : UUID <<FK>>
         * role : Enum
         * failedLoginAttempts : Integer
@@ -102,12 +98,30 @@ package "Employee" {
 }
 
 ' ─────────────────────────────────────────
+' ATTENDANCE
+' ─────────────────────────────────────────
+package "Attendance" {
+
+    entity ATTENDANCE_RECORD {
+        * id : UUID <<PK>>
+        --
+        * employeeId : UUID <<FK>>
+        * workDate : Date
+        * clockInAt : DateTime
+        clockOutAt : DateTime
+        * status : Enum
+        notes : String
+        * createdAt : DateTime
+    }
+}
+
+' ─────────────────────────────────────────
 ' LEAVE
 ' ─────────────────────────────────────────
 package "Leave" {
 
     entity LEAVE_TYPE {
-        * id : UUID <<PK>>
+        * id : Long <<PK>>
         --
         * name : String
         * defaultDays : Integer
@@ -117,10 +131,10 @@ package "Leave" {
     }
 
     entity LEAVE_BALANCE {
-        * id : UUID <<PK>>
+        * id : Long <<PK>>
         --
         * employeeId : UUID <<FK>>
-        * leaveTypeId : UUID <<FK>>
+        * leaveTypeId : Long <<FK>>
         * totalDays : Decimal
         * usedDays : Decimal
         * remainingDays : Decimal
@@ -132,7 +146,7 @@ package "Leave" {
         * id : UUID <<PK>>
         --
         * employeeId : UUID <<FK>>
-        * leaveTypeId : UUID <<FK>>
+        * leaveTypeId : Long <<FK>>
         * startDate : Date
         * endDate : Date
         * totalDays : Decimal
@@ -179,7 +193,7 @@ package "Salary" {
     }
 
     entity TAX_BRACKET {
-        * id : UUID <<PK>>
+        * id : Long <<PK>>
         --
         * taxYear : Integer
         * minIncome : Decimal
@@ -212,7 +226,7 @@ package "Salary" {
 package "Benefits" {
 
     entity BENEFIT_TYPE {
-        * id : UUID <<PK>>
+        * id : Long <<PK>>
         --
         * name : String
         description : String
@@ -263,7 +277,7 @@ package "Timesheets" {
     }
 
     entity TIMESHEET_ENTRY {
-        * id : UUID <<PK>>
+        * id : Long <<PK>>
         --
         * timesheetId : UUID <<FK>>
         * date : Date
@@ -340,6 +354,7 @@ package "Documents" {
         reminderSentAt14 : DateTime
         reminderSentAt7 : DateTime
         hrExpiryNotifiedAt : DateTime
+        * accessLevel : Enum
     }
 }
 
@@ -354,9 +369,9 @@ package "System" {
         * performedById : UUID <<FK>>
         * action : String
         * entityType : String
-        * entityId : UUID
-        oldValue : JSON
-        newValue : JSON
+        * entityId : String
+        oldValue : String
+        newValue : String
         * timestamp : DateTime
         ipAddress : String
     }
@@ -373,6 +388,14 @@ package "System" {
         relatedEntityId : UUID
         * createdAt : DateTime
     }
+
+    entity NOTIFICATION_PREFERENCE {
+        * id : UUID <<PK>>
+        --
+        * employeeId : UUID <<FK>>
+        * notificationType : Enum
+        * emailEnabled : Boolean
+    }
 }
 
 ' ─────────────────────────────────────────
@@ -381,9 +404,7 @@ package "System" {
 
 ' Organisation
 DEPARTMENT ||--o{ TEAM : "has"
-DEPARTMENT }o--|| EMPLOYEE : "headed by"
 TEAM }o--|| DEPARTMENT : "belongs to"
-TEAM }o--|| EMPLOYEE : "led by"
 
 ' Employee
 EMPLOYEE }o--|| DEPARTMENT : "belongs to"
@@ -431,6 +452,8 @@ EMPLOYEE }o--o{ DOCUMENT : "verified by"
 ' System
 EMPLOYEE ||--o{ AUDIT_LOG : "performs"
 EMPLOYEE ||--o{ NOTIFICATION : "receives"
+EMPLOYEE ||--o{ NOTIFICATION_PREFERENCE : "configures"
+EMPLOYEE ||--o{ ATTENDANCE_RECORD : "records"
 
 @enduml
 ```
@@ -451,6 +474,7 @@ EMPLOYEE ||--o{ NOTIFICATION : "receives"
 |--------|----------|-------|
 | Organisation | Department, Team | 2 |
 | Employee | Employee | 1 |
+| Attendance | AttendanceRecord | 1 |
 | Auth | RefreshToken, PasswordResetToken | 2 |
 | Leave | LeaveType, LeaveBalance, LeaveRequest | 3 |
 | Salary | SalaryRecord, PaySlip, TaxBracket, SalaryIncreaseRequest | 4 |
@@ -458,5 +482,5 @@ EMPLOYEE ||--o{ NOTIFICATION : "receives"
 | Timesheets | Timesheet, TimesheetEntry | 2 |
 | Performance | PerformanceCycle, PerformanceReview, PerformanceGoal | 3 |
 | Documents | Document | 1 |
-| System | AuditLog, Notification | 2 |
-| **Total** | | **22** |
+| System | AuditLog, Notification, NotificationPreference | 3 |
+| **Total** | | **25** |

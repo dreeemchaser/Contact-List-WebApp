@@ -1,7 +1,8 @@
 # Refresh Tokens (B.5b) — Requirements
+> Historical spec: implementation has since shipped to `master`. Statements describing the codebase are the pre-implementation baseline; consult current source and project documentation for present behavior.
 
 **Epic:** B.5 Authentication operational gaps (`docs/next-gen-features.md` → Gap Analysis B.5)
-**Status:** Not started
+**Status:** Implemented on `master`.
 **Predecessor:** B.5a (account lockout + password reset + config-gated email) — merged to master.
 
 ## Problem

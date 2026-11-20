@@ -1,6 +1,6 @@
 # EmployeeHub — React Frontend
 
-React frontend for the EmployeeHub HR management system, built with Create React App and served via Nginx in Docker.
+React employee self-service frontend for EmployeeHub, built with Create React App and served via Nginx in Docker. It also provides manager approvals and the HR/Admin employee directory.
 
 ## Project Structure
 
@@ -20,7 +20,7 @@ employeehub/
 │   │   ├── Spinner.jsx
 │   │   └── TopBar.jsx
 │   ├── pages/
-│   │   ├── DashboardPage.jsx
+│   │   ├── DashboardPage.jsx       # Personalizable widgets, attendance clock, expiry reminders
 │   │   ├── EmployeesPage.jsx
 │   │   ├── EmployeeDetailsPage.jsx
 │   │   ├── LeavePage.jsx
@@ -31,7 +31,7 @@ employeehub/
 │   │   ├── DocumentsPage.jsx
 │   │   ├── NotificationsPage.jsx
 │   │   ├── ProfilePage.jsx
-│   │   └── TeamApprovalsPage.jsx   # Manager team leave/timesheet approvals (role-gated)
+│   │   └── TeamApprovalsPage.jsx   # Manager leave/timesheet approvals + attendance view (role-gated)
 │   ├── App.js
 │   └── index.js
 ├── public/

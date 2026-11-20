@@ -25,7 +25,7 @@ Process conventions for this repo. Stack/structure/product rules live in the oth
 
 - The roadmap and progress log live in `docs/next-gen-features.md` (Gap Analysis → Progress Log + section B status markers).
 - When a `B.x` item merges to `master`, update its status marker there (✅ DONE) and add a Progress Log row. This is easy to forget — do it as part of the merge, not later.
-- Actual controllers are the source of truth for the API, not `docs/api-contract.md` (which is aspirational).
+- Actual controllers and Spring Security rules are the source of truth for API routes and access. Keep `docs/api-contract.md` reconciled to them; Swagger supplies the generated schemas.
 
 ## Environment Quirks (Windows)
 

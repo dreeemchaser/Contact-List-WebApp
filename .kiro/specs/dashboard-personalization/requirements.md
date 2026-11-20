@@ -1,7 +1,8 @@
 # Dashboard Personalization + Department Chart — Requirements
+> Historical spec: implementation has since shipped to `master`. Statements describing the codebase are the pre-implementation baseline; consult current source and project documentation for present behavior.
 
 **Source:** `docs/next-gen-features.md` Feature 1 ("Intelligent Dashboard With Custom Widgets") and the adjacent Feature 2 ("Real-Time Analytics Dashboard (HR)"), scoped down. See the scoping discussion in this session: the roadmap's full version calls for a drag-and-drop widget framework, Redux, an HR performance heatmap, and predictive analytics. None of that is in scope here — see "Out of scope."
-**Status:** Planning.
+**Status:** Implemented on `master`.
 
 ## Facts verified in code this session
 

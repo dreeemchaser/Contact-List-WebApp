@@ -1,7 +1,7 @@
 # EmployeeHub Next-Generation Features
 
-**Document Version:** 1.3  
-**Date:** September 2026  
+**Document Version:** 1.4
+**Date:** October 2026
 **Status:** Feature Planning & Roadmap
 
 ---
@@ -42,7 +42,7 @@ Chronological record of work shipped to `master` during this build cycle. ✅ = 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
 | 1 | CI pipeline (B.3) | ✅ **DONE** | `.github/workflows/ci.yml` — backend + both frontends + gated Docker build |
-| 2 | `SalaryService` tests + stale test fixes (B.2) | ✅ **DONE** | 78 backend tests green; 3 stale `LeaveServiceTest` expectations fixed |
+| 2 | `SalaryService` tests + stale test fixes (B.2) | ✅ **DONE** | Salary coverage was expanded and stale leave-service expectations fixed; controller, architecture, repository, and later feature tests have since expanded the backend suite. |
 | 3 | Bugfix: `/employees` malformed JSON for managers | ✅ **DONE** | `EmployeeResponse` DTO projection; HR dashboard employee list restored |
 | 4 | Seed data: Technology dept, Cashier team, EMP-003..010 | ✅ **DONE** | Reproducible test data (manager + 5 reports) in `data.sql`; idempotent |
 | 5 | Manager approvals access (B.1) | ✅ **DONE** | `TeamApprovalsPage` in `employeehub`: role-gated Leave + Timesheet approve/reject for the manager's own team |
@@ -52,9 +52,9 @@ Chronological record of work shipped to `master` during this build cycle. ✅ = 
 | 9 | DTO hardening — Tier 1 (Slice A) | ✅ **DONE** | PR #10: response DTOs for 5 previously-unmasked entities (BenefitApplication, EmployeeBenefit, SalaryIncreaseRequest, PerformanceGoal, PerformanceReview); `@JsonIgnore` on `Employee.idNumber` |
 | 10 | DTO hardening — Tier 2 (Slice A) | ✅ **DONE** | PR #11: `EmployeeController` single-employee endpoints return `EmployeeResponse` (idNumber/password never serialised); null-safe idNumber update; `EmployeeDetailsPage` fix |
 | 11 | Bugfix: sick leave >3 days unblockable + calendar legend | ✅ **DONE** | PR #12: `documentationConfirmed` gate (employee confirms docs emailed to manager, audit-logged) lets >3-day sick leave submit; team calendar colour-coded per leave type with a per-month legend; `dev-up.ps1` quiet compose wrapper |
-| 12 | DTO hardening — Tier 3 (Slice A **complete**) | ✅ **DONE** | PR #13: Leave, Timesheet (+entries), Document, SalaryRecord, PaySlip, Notification, AuditLog endpoints now return DTOs. Reusable `EmployeeSummary`/`LeaveTypeSummary` keep the nested shape the frontends read while guaranteeing no `idNumber`/`password`/proxy leaks. **No endpoint returns a raw JPA entity any more.** |
+| 12 | DTO hardening — Tier 3 (Slice A **complete**) | ✅ **DONE** | PR #13: employee-embedding and sensitive Leave, Timesheet, Document, SalaryRecord, PaySlip, Notification, and AuditLog responses use DTOs. Four simple reference responses remain raw by explicit exception: Department, Team, BenefitType, and PerformanceCycle. |
 | 13 | Flyway baseline + `ddl-auto=validate` (Slice B **complete**) | ✅ **DONE** | PR #14: Flyway owns the schema (`V1__baseline.sql` reproduces the Hibernate DDL); Hibernate switched to `validate` in all three environments so schema drift fails startup instead of mutating the DB. Removed `defer-datasource-initialization` (Flyway↔EMF cycle); fixed a date-dependent flaky `LeaveServiceTest`. Verified via wiped-volume `docker compose up --build`. |
-| 14 | `BusinessRuleException` + WebMvcTest/ArchUnit/Testcontainers (best-practices-testing) | ✅ **DONE** | PRs #15–18: dedicated 409 exception replacing ad-hoc `IllegalStateException`; `@WebMvcTest` controller-layer coverage with `spring-security-test`; `ArchitectureTest` enforcing layering + no-raw-entity-return + `System.out` ban; Testcontainers Postgres repository tests (also fixed an `AuditLogRepository` null-bind-parameter JPQL bug). |
+| 14 | `BusinessRuleException` + WebMvcTest/ArchUnit/Testcontainers (best-practices-testing) | ✅ **DONE** | PRs #15–18: dedicated 409 exception, `@WebMvcTest` coverage with Spring Security, architecture rules, and Testcontainers PostgreSQL repository tests. The architecture rule documents four reference-entity return exceptions; it also bans `System.out` and enforces layering. |
 | 15 | `Employee`-to-`Team` assignment surfaced in employee UI (B.6) | ✅ **DONE** | PR #19: `ProfilePage` team badge + "My Team" tab; `EmployeesPage` card/table toggle with Department/Team columns and department→team filter panel; `MeResponse` now exposes `teamId`/`departmentId`. |
 | 16 | Attendance / clock-in tracking (B.6) | ✅ **DONE** | PR #20: `AttendanceRecord` entity (OPEN/CLOSED session), `POST /attendance/clock-in`, `PATCH /attendance/clock-out`, `GET /attendance/my`, `GET /attendance` (manager scoped to direct reports). Dashboard clock-in/out widget; read-only Attendance tab in `TeamApprovalsPage` for managers/HR. Verified against live Postgres via `docker compose up --build`. |
 | 17 | Employee offboarding workflow (B.6 **complete**) | ✅ **DONE** | PR #21: dedicated `POST /employees/{id}/offboard`, distinct from the generic `PATCH /employees/{id}/status`. Cancels `PENDING` leave requests, deactivates active benefits, notifies the employee's manager, and logs the transition via `AuditService`; refuses to re-run on an already-terminated employee. Verified against live Postgres (403/400/200/409 paths, manager notification, audit log attribution all confirmed). Closes B.6. |
@@ -73,10 +73,10 @@ Several roadmap items below propose features that already exist in the backend. 
 
 | Roadmap Item | Reality in Code |
 |--------------|-----------------|
-| Feature 20 — Compliance & Audit Framework | `AuditLog` entity + `AuditService` + `AuditLogController` already exist. Gap is UI exposure and retention policy, not the framework. |
-| Feature 15 — Team Organization & Structure | `Team`, `TeamService`, `Department`, `DepartmentService` already exist. Gap is the org-chart visualization and team assignment in the employee UI. |
-| Feature 12 — Configurable Tax Tables | `TaxBracket` entity already exists and drives PAYE calculations. Gap is an admin interface to edit brackets, not the data model. |
-| Feature 17 — Intelligent Notification Center | `Notification` entity + `NotificationService` + `NotificationController` already exist. Gap is delivery channels and preferences, not the core. |
+| Feature 20 — Compliance & Audit Framework | Audit logging and an HR/Admin audit UI are shipped. Retention policy and compliance reporting remain gaps. |
+| Feature 15 — Team Organization & Structure | Team/department management and employee-facing team assignment are shipped. An org-chart visualization remains a gap. |
+| Feature 12 — Configurable Tax Tables | HR/payroll tax-bracket administration is shipped. PAYE calculation behavior and historical tax-year management remain unchanged. |
+| Feature 17 — Intelligent Notification Center | In-app notifications and per-type email preferences are shipped. SMS, WebSockets, digests, and quiet hours remain future work. |
 | Approval workflows (leave, timesheet, salary) | Fully built in the **`hrdashboard`** app: `LeaveApprovalsPage`, `TimesheetApprovalsPage`, and a salary `SalaryPage` with approve/reject + reject-reason modals, wired to backend endpoints. Not a greenfield gap — see B.1 for the real remaining issue. |
 
 ### B. Genuinely Missing — Grounded in the Code
@@ -85,27 +85,16 @@ These gaps were found by reading the code and are not adequately covered by the 
 
 > **Status legend:** ✅ **DONE** = built, tested, and merged to master · 🟡 **IN PROGRESS** = actively being worked · (no marker) = not started.
 
-1. ✅ **DONE — The `MANAGER` role now has a frontend for its backend approval rights.**
-   *(Corrected in v1.2 after auditing the `hrdashboard` app — the earlier claim that "no approval UI exists" was wrong.)*
-   Approval UI **does** exist, but only in the `hrdashboard` app (`LeaveApprovalsPage`, `TimesheetApprovalsPage`, salary approvals), and that app's login is gated by `isHrOrAdmin()` = `HR_ADMIN | SUPER_ADMIN | PAYROLL_ADMIN`. Meanwhile `SecurityConfig` grants `MANAGER` the right to approve/reject leave (`PATCH /leave/requests/*/approve|reject`) and approve timesheets (`PATCH /timesheets/*/approve`). So a line `MANAGER` is authorised by the backend but has nowhere to act: `employeehub` has no approval UI, and `hrdashboard` does not admit the `MANAGER` role. This is the real gap.
-   - Either admit `MANAGER` into `hrdashboard` with a team-scoped approvals view, or add a manager approvals area to `employeehub`.
-   - Scope visible requests to the manager's own team (backend currently returns all requests to any authorised approver — verify and constrain).
-   - Note: salary, documents, audit logs, and `/dashboard/**` remain HR/admin-only by design — do not expose those to `MANAGER`.
+1. ✅ **DONE — Manager approvals access.** Managers use the role-gated Team Approvals page in `employeehub` to review and act on their own direct reports' leave and timesheets. The backend enforces direct-report scope. Salary, document, audit, and dashboard access remain separate HR/payroll workflows.
 
-2. ✅ **DONE — Backend test coverage.** *(v1.3: the original "zero automated tests" claim was inaccurate — 72 backend tests already existed; the file search that reported none only matched `node_modules`.)*
-   Expanded `SalaryService` coverage (PAYE floor-at-zero, optional deductions, record close-out, no-prior-salary edge case, increase rejection) and fixed 3 stale `LeaveServiceTest` expectations. Full suite green: **78 tests, 0 failures**. Merged to master.
-   *Remaining (not yet done):* frontend tests beyond CRA defaults. Given the system performs SA PAYE/UIF tax math with `BigDecimal`, this is a correctness risk. The new `coding-best-practices.md` steering file mandates patterns that should be enforced by tests.
-   - Backend: JUnit 5 + Spring Boot Test; prioritize `SalaryService` tax calculations and approval-state transitions.
-   - Frontend: React Testing Library for the submission/approval flows.
-   - Consider property-based tests for tax math (invariants: non-negative net pay, PAYE monotonic in gross).
+2. ✅ **DONE — Backend test coverage.** Service, controller, architecture, and PostgreSQL repository tests are in place. Frontend tests cover selected flows, but broad frontend coverage remains a gap. Financial calculations and approval-state changes should continue to receive boundary-focused tests.
 
 3. ✅ **DONE — CI/CD pipeline.**
    **CI:** `.github/workflows/ci.yml` — parallel jobs build+test the backend (`mvnw verify`), build+test both React apps, and a gated `docker-build` job validates the full stack. Runs on push/PR to master. Merged to master.
    **CD:** `.github/workflows/cd.yml` — on push to master and `v*.*.*` tags, a matrix `publish` job builds and pushes all three images (`api`, `employeehub`, `hrdashboard`) to GHCR (`ghcr.io/<owner>/<repo>/<component>`) using `docker/build-push-action` with `docker/metadata-action` tagging (branch, long SHA, semver, `edge` on master, `latest` on tags) and GHA layer caching. A downstream `deploy` job (environment `production`) then pulls those images onto a host over SSH and runs `docker compose -f docker-compose.prod.yml up -d`. The deploy job is a safe no-op until `DEPLOY_HOST`/`DEPLOY_SSH_KEY`/`DEPLOY_USER`/`DEPLOY_PATH` secrets are configured, so image publishing works out of the box while server deploy stays opt-in.
    *Notes:* `docker-compose.prod.yml` pulls the published images (rather than building) and requires `POSTGRES_PASSWORD` + `JWT_SECRET` from the host environment. Image publishing needs no extra credentials — it uses the built-in `GITHUB_TOKEN` with `packages: write`.
 
-4. **No generated API client / contract enforcement across the three apps.**
-   `employeehub` and `hrdashboard` both hand-write service files against the same API. There is no client generated from the OpenAPI spec, so frontend/backend drift is likely. Generating a typed client from the existing Swagger spec is more actionable than a generic integration platform.
+4. **No generated runtime API client.** Both frontends use hand-written Axios services. Generated TypeScript declarations provide partial drift detection, but are not a runtime client. The committed OpenAPI snapshots should be refreshed: they currently omit `GET /dashboard/department-breakdown` and `PATCH /documents/{id}/access-level` and do not reflect document expiry/access-level response fields.
 
 5. ✅ **DONE — Authentication operational gaps (B.5).**
    - ✅ Forgot-password / password-reset flow (B.5a): `POST /auth/forgot-password` issues a single-use, TTL-bound token; `POST /auth/reset-password` consumes it and clears any lockout.
@@ -117,14 +106,14 @@ These gaps were found by reading the code and are not adequately covered by the 
    - ✅ `Employee`-to-`Team` assignment now surfaced in the employee UI: `ProfilePage` shows a team badge + "My Team" tab listing teammates; `EmployeesPage` gained a card/table view toggle with Department/Team columns and a department→team filter panel.
    - ✅ Attendance / clock-in entity: `AttendanceRecord` (one row per work session, OPEN until clock-out closes it); `POST /attendance/clock-in`, `PATCH /attendance/clock-out`, `GET /attendance/my`, `GET /attendance` (manager scoped to direct reports, HR/Admin see all). Dashboard clock-in/out widget for every employee; read-only Attendance tab in `TeamApprovalsPage` for managers/HR.
    - ✅ Offboarding / termination workflow: dedicated `POST /employees/{id}/offboard` (distinct from the pre-existing generic `PATCH /employees/{id}/status`) terminates the employee, cancels their `PENDING` leave requests, deactivates active benefit enrollments, notifies their manager, and logs the transition to the audit trail. Refuses to run twice on an already-terminated employee.
-   *Known gap, deliberately out of scope:* `LeaveService.create` does not check `employmentStatus`/`endDate`, so a terminated employee's leave balance could technically still accept a new submission after offboarding runs.
+   *Known gap:* `LeaveService.submit` does not check `employmentStatus`/`endDate`, so a terminated employee may still be able to submit leave after offboarding.
 
 ### C. Recommended Near-Term Priorities
 
 Independent of the longer roadmap, these deliver the most value relative to effort:
 
 1. ✅ **DONE** — Manager approvals access (B.1): `MANAGER`s action their team's leave & timesheets from a role-gated Team Approvals page in the employee portal.
-2. ✅ **DONE** — Test suite for `SalaryService` (B.2): protects financial correctness (78 tests green).
+2. ✅ **DONE** — Test suite for `SalaryService` (B.2): protects financial correctness; the suite has since evolved, so this historical roadmap entry does not pin a test count.
 3. ✅ **DONE** — CI/CD pipeline (B.3): CI enforces the coding standards automatically on every push/PR; CD publishes all three images to GHCR and provides an opt-in, environment-gated deploy.
 4. ✅ **DONE** — Password reset + refresh tokens (B.5): lockout, password reset + email (B.5a) and short-lived access with rotating refresh tokens (B.5b). Table-stakes auth hygiene complete.
 
@@ -134,10 +123,10 @@ Independent of the longer roadmap, these deliver the most value relative to effo
 
 ### Feature 1: Intelligent Dashboard With Custom Widgets
 
-**Current State:**  
-- Basic dashboard exists but lacks personalization and deep analytics
-- No employee-specific insights or metrics
-- No at-a-glance summary of pending actions
+**Current State:**
+- Employee dashboard widget order and visibility can be personalized locally; HR dashboard includes a department breakdown.
+- Existing dashboards show balances, pending work, attendance, notifications, and document-expiry reminders.
+- Predictive analytics, trend analysis, and performance heatmaps remain unbuilt.
 
 **Proposed Changes:**
 
@@ -147,6 +136,7 @@ Independent of the longer roadmap, these deliver the most value relative to effo
      - Create reusable widget components (LeaveWidget, TimesheetWidget, PendingActionsWidget)
      - Store widget preferences in user profile
      - Add widget state management (Redux/Context)
+   - **Already shipped:** employee widget order/visibility is stored per account in browser local storage. Drag-and-drop and server-side cross-device preferences are not implemented.
    - Widgets to include:
      - Pending Leave Approvals (HR/Manager only)
      - My Pending Timesheets
@@ -166,18 +156,17 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Department-level metrics
    - Trend analysis over cycles
 
-**Priority:** HIGH  
-**Effort:** 2-3 weeks  
+**Priority:** HIGH
+**Effort:** 2-3 weeks
 **Technical Stack:** React, Chart.js/Recharts, Redux
 
 ---
 
 ### Feature 2: Real-Time Analytics Dashboard (HR)
 
-**Current State:**  
-- HR dashboard exists but limited to basic employee management
-- No department-level analytics or insights
-- No trend analysis for leave, timesheets, or performance
+**Current State:**
+- HR dashboard provides operational counts and a department breakdown of pending leave, timesheets, and documents.
+- Historical trends, SLA analysis, turnover predictions, and compliance reports remain unbuilt.
 
 **Proposed Changes:**
 
@@ -198,8 +187,8 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Workload distribution analysis
    - Leave pattern predictions
 
-**Priority:** MEDIUM  
-**Effort:** 3-4 weeks  
+**Priority:** MEDIUM
+**Effort:** 3-4 weeks
 **Technical Stack:** PostgreSQL analytics, Chart.js, AWS QuickSight (optional)
 
 ---
@@ -208,7 +197,7 @@ Independent of the longer roadmap, these deliver the most value relative to effo
 
 ### Feature 3: Advanced Leave Calendar With Team View
 
-**Current State:**  
+**Current State:**
 - ✅ **MVP DONE (see Progress Log #22)** — role-scoped approved leave calendar with leave-type filtering and busy-day indicators.
 - Leave forecasting, automated approvals, iCalendar export, and scheduling integrations remain unbuilt.
 
@@ -234,15 +223,15 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Route to manager if custom approval needed
    - Audit trail for all approval decisions
 
-**Priority:** HIGH  
-**Effort:** 2-3 weeks  
+**Priority:** HIGH
+**Effort:** 2-3 weeks
 **Technical Stack:** React Calendar Library, iCalendar format support
 
 ---
 
 ### Feature 4: Leave Policy Customization
 
-**Current State:**  
+**Current State:**
 - Hard-coded leave types and policies
 - SA-specific PAYE/UIF rules baked into backend
 - No flexibility for different leave policies per department
@@ -265,8 +254,8 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Export approved leave to payroll system
    - Validate leave against payroll attendance
 
-**Priority:** MEDIUM  
-**Effort:** 3-4 weeks  
+**Priority:** MEDIUM
+**Effort:** 3-4 weeks
 **Technical Stack:** Backend policy engine, rule evaluation library
 
 ---
@@ -275,7 +264,7 @@ Independent of the longer roadmap, these deliver the most value relative to effo
 
 ### Feature 5: Smart Timesheet Intelligence
 
-**Current State:**  
+**Current State:**
 - Manual timesheet entry with basic validation
 - No pattern recognition or anomaly detection
 - Approval process is manual
@@ -302,15 +291,15 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Auto-sync completed tasks and time estimates
    - Show project budget consumption in real-time
 
-**Priority:** MEDIUM  
-**Effort:** 3-4 weeks  
+**Priority:** MEDIUM
+**Effort:** 3-4 weeks
 **Technical Stack:** TensorFlow.js, project management API integrations
 
 ---
 
 ### Feature 6: Timesheet Mobile App & Offline Support
 
-**Current State:**  
+**Current State:**
 - Only accessible via web browser
 - Requires internet connection
 - Not optimized for mobile input
@@ -333,8 +322,8 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Time tracking for field employees
    - Location verification
 
-**Priority:** MEDIUM  
-**Effort:** 4-5 weeks (for MVP)  
+**Priority:** MEDIUM
+**Effort:** 4-5 weeks (for MVP)
 **Technical Stack:** React Native, Expo, Service Workers
 
 ---
@@ -343,7 +332,7 @@ Independent of the longer roadmap, these deliver the most value relative to effo
 
 ### Feature 7: Document Lifecycle Management
 
-**Current State:**  
+**Current State:**
 - ✅ **Sub-item 1 DONE (see Progress Log #19)** — expiration tracking, 30/14/7-day reminder emails, and dashboard widgets are shipped.
 - Digital signatures, OCR classification, and document templates (sub-items 2-4 below) remain unbuilt.
 
@@ -377,15 +366,15 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Batch generate documents for new hires
    - Version control for templates
 
-**Priority:** HIGH  
-**Effort:** 3-4 weeks  
+**Priority:** HIGH
+**Effort:** 3-4 weeks
 **Technical Stack:** Tesseract.js (OCR), DocuSign API, AWS Textract
 
 ---
 
 ### Feature 8: Document Access Control & Audit Trail
 
-**Current State:**  
+**Current State:**
 - ✅ **MVP DONE (see Progress Log #20)** — document visibility levels, object-level download authorization, HR visibility controls, and document access audit events are shipped.
 - Digital signatures, OCR classification, secure sharing links, and archival retention remain separate future work.
 
@@ -410,8 +399,8 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Require password for sensitive documents
    - Disable copy/screenshot for confidential files
 
-**Priority:** MEDIUM  
-**Effort:** 2 weeks  
+**Priority:** MEDIUM
+**Effort:** 2 weeks
 **Technical Stack:** Backend permissions, audit logging service
 
 ---
@@ -420,7 +409,7 @@ Independent of the longer roadmap, these deliver the most value relative to effo
 
 ### Feature 9: Continuous Feedback & 360-Degree Reviews
 
-**Current State:**  
+**Current State:**
 - Annual reviews only (cycle-based)
 - Limited peer feedback mechanism
 - No ongoing goal tracking or progress updates
@@ -456,15 +445,15 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Track employee skill development
    - Suggest training based on gaps
 
-**Priority:** HIGH  
-**Effort:** 4-5 weeks  
+**Priority:** HIGH
+**Effort:** 4-5 weeks
 **Technical Stack:** React, Backend aggregation service
 
 ---
 
 ### Feature 10: Learning & Development Integration
 
-**Current State:**  
+**Current State:**
 - Performance reviews exist but no learning recommendations
 - No integration with training/development programs
 - No skill gap analysis
@@ -489,8 +478,8 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Internal job marketplace powered by skills
    - Mentorship matching
 
-**Priority:** MEDIUM  
-**Effort:** 3-4 weeks  
+**Priority:** MEDIUM
+**Effort:** 3-4 weeks
 **Technical Stack:** LMS API integration, React
 
 ---
@@ -499,7 +488,7 @@ Independent of the longer roadmap, these deliver the most value relative to effo
 
 ### Feature 11: Salary Benchmarking & Equity Analysis
 
-**Current State:**  
+**Current State:**
 - Basic payslip display and tax calculation
 - Salary increase requests only
 - No market comparison or equity analysis
@@ -524,15 +513,15 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Performance-based incentive calculations
    - Withholding and tax calculations
 
-**Priority:** MEDIUM  
-**Effort:** 3 weeks  
+**Priority:** MEDIUM
+**Effort:** 3 weeks
 **Technical Stack:** External API integrations, Analytics
 
 ---
 
 ### Feature 12: Advanced Tax & Deduction Management
 
-**Current State:**  
+**Current State:**
 - ✅ **MVP DONE (see Progress Log #23)** — the existing PAYE brackets can be safely managed by HR/payroll with tax-year filtering, validation, audit logging, and an HR editor.
 - Multiple jurisdictions, flexible deductions, and compliance reporting remain future work.
 
@@ -560,8 +549,8 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - EMP201 generation and export
    - Audit trail for all tax calculations
 
-**Priority:** HIGH  
-**Effort:** 2-3 weeks  
+**Priority:** HIGH
+**Effort:** 2-3 weeks
 **Technical Stack:** Backend calculation engine
 
 ---
@@ -570,7 +559,7 @@ Independent of the longer roadmap, these deliver the most value relative to effo
 
 ### Feature 13: Benefits Marketplace & Personalization
 
-**Current State:**  
+**Current State:**
 - Static benefits catalog
 - Binary apply/don't apply
 - No plan customization
@@ -606,15 +595,15 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Claims dashboard connected to providers
    - ID card generation and download
 
-**Priority:** MEDIUM  
-**Effort:** 3-4 weeks  
+**Priority:** MEDIUM
+**Effort:** 3-4 weeks
 **Technical Stack:** React, Backend workflow engine
 
 ---
 
 ### Feature 14: Retirement Planning & RETIREMENT Contribution Tracking
 
-**Current State:**  
+**Current State:**
 - No retirement planning tools
 - Retirement deductions handled separately from payroll
 
@@ -638,8 +627,8 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Recommended contribution adjustments
    - Access to financial advisory resources
 
-**Priority:** LOW  
-**Effort:** 2-3 weeks  
+**Priority:** LOW
+**Effort:** 2-3 weeks
 **Technical Stack:** External pension fund APIs, React
 
 ---
@@ -648,10 +637,9 @@ Independent of the longer roadmap, these deliver the most value relative to effo
 
 ### Feature 15: Team Organization & Structure
 
-**Current State:**  
-- Basic employee list (HR/admin only)
-- Limited filtering
-- No organizational visualization
+**Current State:**
+- Employee directory supports department/team filters and card/table views; employee profiles show team membership and teammates.
+- A graphical organizational chart and internal mobility workflow remain unbuilt.
 
 **Proposed Changes:**
 
@@ -679,15 +667,15 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Directory export (CSV for compliance)
    - Contact directory for management
 
-**Priority:** HIGH  
-**Effort:** 2-3 weeks  
+**Priority:** HIGH
+**Effort:** 2-3 weeks
 **Technical Stack:** React, D3.js, Backend hierarchy queries
 
 ---
 
 ### Feature 16: Internal Mobility & Job Marketplace
 
-**Current State:**  
+**Current State:**
 - No internal job promotion pathway
 - Skills not leveraged for internal mobility
 
@@ -711,8 +699,8 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Training suggestions for role fit
    - Retain top talent through mobility
 
-**Priority:** MEDIUM  
-**Effort:** 2-3 weeks  
+**Priority:** MEDIUM
+**Effort:** 2-3 weeks
 **Technical Stack:** Job board component, matching algorithm
 
 ---
@@ -721,7 +709,7 @@ Independent of the longer roadmap, these deliver the most value relative to effo
 
 ### Feature 17: Intelligent Notification Center
 
-**Current State:**  
+**Current State:**
 - ✅ **MVP DONE (see Progress Log #21)** — employees can independently enable email delivery by notification type while in-app notifications remain always on.
 - Notification prioritization, SMS/WebSockets, digest scheduling, and quiet hours remain future extensions.
 
@@ -750,8 +738,8 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Recurring reminders (weekly timesheet submission)
    - Opt-in to helpful tips and learning
 
-**Priority:** MEDIUM  
-**Effort:** 2 weeks  
+**Priority:** MEDIUM
+**Effort:** 2 weeks
 **Technical Stack:** WebSocket for real-time, Email service
 
 ---
@@ -760,7 +748,7 @@ Independent of the longer roadmap, these deliver the most value relative to effo
 
 ### Feature 18: Rich Employee Profiles
 
-**Current State:**  
+**Current State:**
 - Basic profile with photo
 - Limited to standard HR fields
 - No profile visibility settings
@@ -792,8 +780,8 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Bio and headline section
    - Availability calendar for meetings
 
-**Priority:** MEDIUM  
-**Effort:** 2 weeks  
+**Priority:** MEDIUM
+**Effort:** 2 weeks
 **Technical Stack:** React, Rich text editor
 
 ---
@@ -802,7 +790,7 @@ Independent of the longer roadmap, these deliver the most value relative to effo
 
 ### Feature 19: Advanced Search & Knowledge Base
 
-**Current State:**  
+**Current State:**
 - Search limited to employee directory
 - No knowledge base or help center
 - FAQ content scattered
@@ -823,18 +811,17 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Community Q&A section
    - Chatbot for instant help (optional)
 
-**Priority:** MEDIUM  
-**Effort:** 2-3 weeks  
+**Priority:** MEDIUM
+**Effort:** 2-3 weeks
 **Technical Stack:** Elasticsearch, React Search UI, FAQ management
 
 ---
 
 ### Feature 20: Compliance & Audit Framework
 
-**Current State:**  
-- Basic audit logging
-- Limited compliance reporting
-- No data retention policies
+**Current State:**
+- Audit logging, a paginated/filterable HR audit endpoint, and audited document access are implemented.
+- Retention automation and broader compliance reports are not implemented.
 
 **Proposed Changes:**
 
@@ -861,18 +848,17 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Secure deletion after retention period
    - Export for compliance storage
 
-**Priority:** HIGH  
-**Effort:** 2-3 weeks  
+**Priority:** HIGH
+**Effort:** 2-3 weeks
 **Technical Stack:** Audit logging library, PostgreSQL
 
 ---
 
 ### Feature 21: Integration Ecosystem
 
-**Current State:**  
-- Limited external integrations
-- No webhook support
-- API is backend-only
+**Current State:**
+- The REST API is consumed by both React applications.
+- No external system integrations or webhook delivery are implemented.
 
 **Proposed Changes:**
 
@@ -900,15 +886,15 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - OAuth with Google/Microsoft/Azure AD
    - Okta integration for large organizations
 
-**Priority:** MEDIUM  
-**Effort:** 3-4 weeks  
+**Priority:** MEDIUM
+**Effort:** 3-4 weeks
 **Technical Stack:** OAuth library, Webhook framework, API Gateway
 
 ---
 
 ### Feature 22: Accessibility & Internationalization
 
-**Current State:**  
+**Current State:**
 - English-only interface
 - Limited accessibility compliance
 - No multi-language support
@@ -939,19 +925,19 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Holiday calendar per country
    - Tax calculations for multiple jurisdictions
 
-**Priority:** MEDIUM  
-**Effort:** 3-4 weeks  
+**Priority:** MEDIUM
+**Effort:** 3-4 weeks
 **Technical Stack:** i18next, axe-core, WebAIM guidelines
 
 ---
 
 ### Feature 23: Dependency & Runtime Version Alignment
 
-**Current State:**  
-- Backend targets Java 21 (`<java.version>21</java.version>`) on Spring Boot 3.5.13, but local toolchains run newer JDKs (JDK 26 default, Maven on JDK 25) that fall outside Spring Boot 3.5.x's supported matrix (Java 17–24)
+**Current State:**
+- CI pins Java 21 and Node 20; local development guides require the same major versions.
 - The two React apps drift on shared dependencies: `employeehub` uses `react-router-dom` ^7.14.0 while `hrdashboard` uses ^6.30.1 (a major-version gap with breaking API differences)
 - Both frontends are pinned to `react-scripts` 5.0.1 (Create React App), which is no longer maintained
-- No enforcement that local/CI build runtimes match the versions the project declares
+- There is no Maven toolchains file enforcing JDK selection in arbitrary local environments
 
 **Proposed Changes:**
 
@@ -975,8 +961,8 @@ Independent of the longer roadmap, these deliver the most value relative to effo
    - Add a scheduled dependency-audit job (backend `mvn versions:display-dependency-updates`, frontend `npm outdated`/audit) to surface available patch/minor bumps and CVEs
    - Keep Spring Boot on the latest 3.5.x patch and pin transitive-critical libs (springdoc, jjwt) to compatible releases
 
-**Priority:** HIGH  
-**Effort:** 1-2 weeks  
+**Priority:** HIGH
+**Effort:** 1-2 weeks
 **Technical Stack:** Maven toolchains, SDKMAN, npm, GitHub Actions (scheduled dependency audit)
 
 ---
@@ -984,6 +970,7 @@ Independent of the longer roadmap, these deliver the most value relative to effo
 ## Implementation Roadmap
 
 ### Phase 1: Foundation (Months 1-2)
+> This is the original planning schedule, not a current delivery schedule. Features already marked done in the Progress Log are shipped.
 - Feature 1: Intelligent Dashboard
 - Feature 4: Leave Policy Customization
 - Feature 20: Compliance & Audit Framework
@@ -1061,14 +1048,13 @@ Independent of the longer roadmap, these deliver the most value relative to effo
 
 These proposed features position EmployeeHub as a comprehensive HR platform competing with industry leaders like Workday, SAP SuccessFactors, and BambooHR. The phased approach allows for manageable development cycles, continuous value delivery, and feedback integration.
 
-**Priority recommendations for Q4 2026:**
-1. Dashboard intelligence (Feature 1)
-2. Leave calendar advancement (Feature 3)
-3. Document lifecycle (Feature 7)
-4. Compliance framework (Feature 20)
+**Current follow-up items identified in the code audit:**
+1. Prevent terminated employees from submitting leave.
+2. Refresh committed OpenAPI snapshots after backend contract changes.
+3. Expand frontend tests for leave, payroll, and approval flows.
 
 ---
 
-**Document Owner:** Development Team  
-**Last Updated:** September 2026  
+**Document Owner:** Development Team
+**Last Updated:** October 2026
 **Next Review:** January 2027
